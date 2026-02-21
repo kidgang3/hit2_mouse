@@ -57,67 +57,67 @@ if not is_admin():
     run_as_admin()
 
 # 날짜 역순/좌우반전 비밀번호 생성 함수
-def get_password_from_date():
-    """오늘 날짜를 날짜에 따라 역순 또는 좌우반전하여 비밀번호 생성
-    - 홀수일: 역순 (20251209 -> 90215202)
-    - 짝수일: 좌우반전 (20251210 -> 52020121)
-    """
-    today = datetime.now()
-    day = today.day
-    
-    # YYYYMMDD 형식으로 변환 (예: 20251210)
-    date_str = today.strftime("%Y%m%d")
-    
-    # 짝수일인지 확인
-    if day % 2 == 0:
-        # 짝수일: 좌우 반전 (문자열을 반으로 나누어 교환)
-        # 20251210 -> (2025)(1210) -> (1210)(2025) -> 12102025 -> 역순 -> 52020121
-        mid = len(date_str) // 2
-        left = date_str[:mid]
-        right = date_str[mid:]
-        reversed_str = (right + left)[::-1]
-        password = reversed_str
-    else:
-        # 홀수일: 역순 (예: 20251209 -> 90215202)
-        password = date_str[::-1]
-    
-    return password
+# def get_password_from_date():
+#     """오늘 날짜를 날짜에 따라 역순 또는 좌우반전하여 비밀번호 생성
+#     - 홀수일: 역순 (20251209 -> 90215202)
+#     - 짝수일: 좌우반전 (20251210 -> 52020121)
+#     """
+#     today = datetime.now()
+#     day = today.day
+#     
+#     # YYYYMMDD 형식으로 변환 (예: 20251210)
+#     date_str = today.strftime("%Y%m%d")
+#     
+#     # 짝수일인지 확인
+#     if day % 2 == 0:
+#         # 짝수일: 좌우 반전 (문자열을 반으로 나누어 교환)
+#         # 20251210 -> (2025)(1210) -> (1210)(2025) -> 12102025 -> 역순 -> 52020121
+#         mid = len(date_str) // 2
+#         left = date_str[:mid]
+#         right = date_str[mid:]
+#         reversed_str = (right + left)[::-1]
+#         password = reversed_str
+#     else:
+#         # 홀수일: 역순 (예: 20251209 -> 90215202)
+#         password = date_str[::-1]
+#     
+#     return password
 
 # 비밀번호 입력 확인 함수
-def check_password():
-    """비밀번호 입력창을 띄우고 확인"""
-    correct_password = get_password_from_date()
-    
-    # 임시 root 창 생성 (숨김)
-    temp_root = tk.Tk()
-    temp_root.withdraw()  # 숨기기
-    temp_root.attributes('-topmost', True)  # 최상위로
-    
-    while True:
-        # 비밀번호 입력창
-        user_input = simpledialog.askstring(
-            "비밀번호 입력",
-            "비밀번호를 입력하세요:",
-            parent=temp_root,
-            show='*'  # 비밀번호를 *로 표시
-        )
-        
-        # 사용자가 취소 버튼을 누르면 프로그램 종료
-        if user_input is None:
-            temp_root.destroy()
-            sys.exit(0)
-        
-        # 비밀번호 확인
-        if user_input == correct_password:
-            temp_root.destroy()
-            return True
-        else:
-            messagebox.showerror(
-                "비밀번호 오류",
-                "비밀번호가 일치하지 않습니다.\n다시 입력해주세요.",
-                parent=temp_root
-            )
-            # 계속 반복하여 다시 입력받음
+# def check_password():
+#     """비밀번호 입력창을 띄우고 확인"""
+#     correct_password = get_password_from_date()
+#     
+#     # 임시 root 창 생성 (숨김)
+#     temp_root = tk.Tk()
+#     temp_root.withdraw()  # 숨기기
+#     temp_root.attributes('-topmost', True)  # 최상위로
+#     
+#     while True:
+#         # 비밀번호 입력창
+#         user_input = simpledialog.askstring(
+#             "비밀번호 입력",
+#             "비밀번호를 입력하세요:",
+#             parent=temp_root,
+#             show='*'  # 비밀번호를 *로 표시
+#         )
+#         
+#         # 사용자가 취소 버튼을 누르면 프로그램 종료
+#         if user_input is None:
+#             temp_root.destroy()
+#             sys.exit(0)
+#         
+#         # 비밀번호 확인
+#         if user_input == correct_password:
+#             temp_root.destroy()
+#             return True
+#         else:
+#             messagebox.showerror(
+#                 "비밀번호 오류",
+#                 "비밀번호가 일치하지 않습니다.\n다시 입력해주세요.",
+#                 parent=temp_root
+#             )
+#             # 계속 반복하여 다시 입력받음
 
 # Windows API 상수 정의
 MOUSEEVENTF_LEFTDOWN = 0x0002
@@ -232,10 +232,6 @@ class MouseRecorder:
         
         # UI 생성
         self.create_ui()
-        
-        # 프로그램 시작 시 저장된 위치가 있으면 오버레이 자동 표시
-        if self.positions:
-            self.root.after(100, lambda: self.show_overlay(mode="view", highlight_number=None, keep_open=False))
         
         # 전역 F5 키 후킹 설정 (프로그램이 백그라운드에 있어도 작동)
         self.setup_global_f5_hook()
@@ -382,6 +378,10 @@ class MouseRecorder:
         # Delete 키로 선택 항목 삭제 (모든 위젯에 바인딩하여 오버레이 중에도 작동)
         self.root.bind_all('<Delete>', lambda e: self.handle_delete_key(e))
         
+        # 오버레이에서 좌표 드래그 관련 변수
+        self.dragging_position_index = None
+        self.drag_circle_id = None
+        
         # 위치 목록 업데이트
         self.update_position_list()
         
@@ -430,6 +430,16 @@ class MouseRecorder:
         self.overlay.attributes('-alpha', 0.3)  # 반투명
         self.overlay.overrideredirect(True)
         
+        # add 모드일 때 ESC 키 바인딩을 가장 먼저 설정 (바로 ESC 가능하도록)
+        if mode == "add":
+            # 전역 ESC 키 바인딩 (오버레이가 키 입력을 받지 못할 경우를 대비) - 가장 먼저!
+            self.root.bind_all('<Escape>', lambda e: self.handle_escape_in_add_mode(e))
+            # 전역 키보드 후킹도 추가 (더 확실하게)
+            try:
+                keyboard.on_press_key('esc', lambda _: self.root.after(0, self.close_overlay_if_add_mode))
+            except:
+                pass
+        
         # play 모드일 때는 TRANSPARENT를 설정하지 않음 (클릭이 작동하도록)
         # 대신 클릭할 때만 일시적으로 오버레이를 아래로 내림
         
@@ -456,6 +466,10 @@ class MouseRecorder:
         )
         self.overlay_canvas.pack(fill=tk.BOTH, expand=True)
         
+        # 캔버스가 완전히 준비될 때까지 대기 (비동기로 처리하여 ESC 키 즉시 응답 가능)
+        self.overlay.update_idletasks()
+        self.overlay.update()
+        
         # 기존에 저장된 위치에 동그라미 그리기
         self.redraw_all_circles()
         
@@ -465,11 +479,13 @@ class MouseRecorder:
             # ESC 키로 종료 (오버레이와 캔버스 모두에 바인딩)
             self.overlay.bind('<Escape>', lambda e: self.close_overlay())
             self.overlay_canvas.bind('<Escape>', lambda e: self.close_overlay())
-            # 전역 ESC 키 바인딩 (오버레이가 키 입력을 받지 못할 경우를 대비)
-            self.root.bind_all('<Escape>', lambda e: self.handle_escape_in_add_mode(e))
-            # 오버레이에 포커스 설정 (키 입력을 받기 위해)
-            self.overlay.after(100, lambda: self.overlay.focus_set())
-            self.overlay.after(100, lambda: self.overlay_canvas.focus_set())
+            # 오버레이에 포커스 설정 (키 입력을 받기 위해) - 즉시 + 지연 둘 다
+            try:
+                self.overlay.focus_set()
+                self.overlay_canvas.focus_set()
+            except:
+                pass
+            self.overlay.after(50, lambda: self.safe_focus_overlay())
             # 안내 메시지 표시
             self.show_instruction()
         elif mode == "play":
@@ -489,6 +505,11 @@ class MouseRecorder:
                 self.show_view_instruction()
                 # 메인 창 포커스 유지 (키 입력을 받을 수 있도록)
                 self.root.after(100, lambda: self.root.focus_force())
+                
+                # 동그라미 드래그로 좌표 변경 기능
+                self.overlay_canvas.bind('<Button-1>', self.on_circle_drag_start)
+                self.overlay_canvas.bind('<B1-Motion>', self.on_circle_drag_motion)
+                self.overlay_canvas.bind('<ButtonRelease-1>', self.on_circle_drag_end)
         
     def show_instruction(self):
         """오버레이에 안내 메시지 표시 (추가 모드)"""
@@ -531,12 +552,12 @@ class MouseRecorder:
         screen_width = self.overlay.winfo_screenwidth()
         screen_height = self.overlay.winfo_screenheight()
         
-        # 반투명한 배경 박스
+        # 반투명한 배경 박스 (더 크게)
         self.overlay_canvas.create_rectangle(
-            screen_width // 2 - 200,
-            screen_height // 2 - 40,
-            screen_width // 2 + 200,
-            screen_height // 2 + 40,
+            screen_width // 2 - 220,
+            screen_height // 2 - 55,
+            screen_width // 2 + 220,
+            screen_height // 2 + 55,
             fill='black',
             outline='white',
             width=2,
@@ -547,14 +568,21 @@ class MouseRecorder:
         if self.highlighted_position:
             self.overlay_canvas.create_text(
                 screen_width // 2,
-                screen_height // 2 - 10,
+                screen_height // 2 - 25,
                 text=f"{self.highlighted_position}번 위치 확인",
                 font=("맑은 고딕", 14, "bold"),
                 fill='white'
             )
         self.overlay_canvas.create_text(
             screen_width // 2,
-            screen_height // 2 + 15,
+            screen_height // 2 + 5,
+            text="동그라미를 드래그하여 좌표 변경 가능",
+            font=("맑은 고딕", 11),
+            fill='cyan'
+        )
+        self.overlay_canvas.create_text(
+            screen_width // 2,
+            screen_height // 2 + 30,
             text="ESC 키를 눌러 종료",
             font=("맑은 고딕", 11),
             fill='yellow'
@@ -682,6 +710,13 @@ class MouseRecorder:
         if not self.overlay_canvas:
             return
         
+        # 오버레이와 캔버스가 유효한지 확인
+        try:
+            if not self.overlay or not self.overlay.winfo_exists():
+                return
+        except:
+            return
+        
         # 강조 표시 여부에 따라 색상 및 크기 변경
         outer_circle = None
         if highlight:
@@ -733,6 +768,13 @@ class MouseRecorder:
         if not self.overlay_canvas:
             return
         
+        # 오버레이와 캔버스가 유효한지 확인
+        try:
+            if not self.overlay or not self.overlay.winfo_exists():
+                return
+        except:
+            return
+        
         try:
             # 기존 동그라미 모두 삭제 (안전하게)
             for item in self.circle_items:
@@ -740,16 +782,19 @@ class MouseRecorder:
                     if len(item) >= 2:
                         # 캔버스 아이템이 존재하는지 확인 후 삭제
                         try:
-                            self.overlay_canvas.delete(item[0])  # circle
+                            if self.overlay_canvas:
+                                self.overlay_canvas.delete(item[0])  # circle
                         except:
                             pass
                         try:
-                            self.overlay_canvas.delete(item[1])  # text
+                            if self.overlay_canvas:
+                                self.overlay_canvas.delete(item[1])  # text
                         except:
                             pass
                         if len(item) > 2 and item[2] is not None:  # outer_circle
                             try:
-                                self.overlay_canvas.delete(item[2])
+                                if self.overlay_canvas:
+                                    self.overlay_canvas.delete(item[2])
                             except:
                                 pass
                 except:
@@ -758,8 +803,12 @@ class MouseRecorder:
             # 리스트 초기화
             self.circle_items.clear()
             
-            # 캔버스 업데이트 강제 실행
-            self.overlay_canvas.update_idletasks()
+            # 캔버스 업데이트 강제 실행 (더 확실하게)
+            try:
+                self.overlay_canvas.update_idletasks()
+                self.overlay.update_idletasks()
+            except:
+                pass
             
             # 저장된 모든 위치에 동그라미 다시 그리기
             for pos in self.positions:
@@ -768,19 +817,24 @@ class MouseRecorder:
                             pos['number'] == self.highlighted_position)
                 self.draw_circle(pos['x'], pos['y'], pos['number'], highlight)
             
-            # 캔버스 업데이트 강제 실행
-            self.overlay_canvas.update_idletasks()
+            # 캔버스 업데이트 강제 실행 (더 확실하게)
+            try:
+                self.overlay_canvas.update_idletasks()
+                self.overlay.update_idletasks()
+            except:
+                pass
         except Exception as e:
             print(f"동그라미 다시 그리기 오류: {str(e)}")
             import traceback
             traceback.print_exc()
             # 오류 발생 시에도 최소한 현재 위치들을 다시 그리기 시도
             try:
-                self.circle_items.clear()
-                for pos in self.positions:
-                    highlight = (self.highlighted_position is not None and 
-                                pos['number'] == self.highlighted_position)
-                    self.draw_circle(pos['x'], pos['y'], pos['number'], highlight)
+                if self.overlay_canvas:
+                    self.circle_items.clear()
+                    for pos in self.positions:
+                        highlight = (self.highlighted_position is not None and 
+                                    pos['number'] == self.highlighted_position)
+                        self.draw_circle(pos['x'], pos['y'], pos['number'], highlight)
             except:
                 pass
             
@@ -788,6 +842,24 @@ class MouseRecorder:
         """add 모드에서 ESC 키 처리"""
         if self.overlay_mode == "add" and self.overlay:
             self.close_overlay()
+    
+    def close_overlay_if_add_mode(self):
+        """add 모드일 때만 오버레이 닫기 (전역 키보드 후킹용)"""
+        try:
+            if self.overlay_mode == "add" and self.overlay:
+                self.close_overlay()
+        except:
+            pass
+    
+    def safe_focus_overlay(self):
+        """오버레이에 안전하게 포커스 설정"""
+        try:
+            if self.overlay and self.overlay.winfo_exists():
+                self.overlay.focus_set()
+                if self.overlay_canvas:
+                    self.overlay_canvas.focus_set()
+        except:
+            pass
     
     def close_overlay(self):
         """오버레이 닫기"""
@@ -798,18 +870,33 @@ class MouseRecorder:
                     self.root.unbind_all('<Escape>')
                 except:
                     pass
+                # 전역 키보드 ESC 후킹 해제 및 F5 후킹 재설정
+                try:
+                    keyboard.unhook_all()
+                except:
+                    pass
+                # F5 후킹 다시 설정
+                self.root.after(100, self.setup_global_f5_hook)
             
             if self.overlay:
-                self.overlay.destroy()
-                self.overlay = None
-                self.overlay_canvas = None
-                self.circle_items.clear()
+                try:
+                    # 오버레이가 존재하는지 확인 후 닫기
+                    if self.overlay.winfo_exists():
+                        self.overlay.destroy()
+                except:
+                    pass
+                finally:
+                    self.overlay = None
+                    self.overlay_canvas = None
+                    self.circle_items.clear()
+                    self.dragging_position_index = None
             
             # 메인 창 다시 표시 (add 모드인 경우만)
             if self.overlay_mode == "add":
                 try:
                     if not self.root.winfo_viewable():
                         self.root.deiconify()
+                        self.root.update_idletasks()
                 except:
                     pass
             
@@ -823,6 +910,18 @@ class MouseRecorder:
             self.update_status()
         except Exception as e:
             print(f"오버레이 닫기 오류: {str(e)}")
+            # 오류 발생 시에도 상태 정리
+            try:
+                self.overlay = None
+                self.overlay_canvas = None
+                self.circle_items.clear()
+            except:
+                pass
+            # F5 후킹 다시 설정
+            try:
+                self.root.after(100, self.setup_global_f5_hook)
+            except:
+                pass
         
     def update_status(self):
         """상태 표시 업데이트"""
@@ -891,6 +990,95 @@ class MouseRecorder:
         self.update_status()
         self.save_positions()
             
+    def find_circle_at_position(self, x, y):
+        """클릭 위치에서 동그라미 찾기 (반환: 인덱스 또는 None)"""
+        for i, pos in enumerate(self.positions):
+            # 동그라미 반경 30픽셀 내 클릭 확인
+            dx = x - pos['x']
+            dy = y - pos['y']
+            distance = (dx * dx + dy * dy) ** 0.5
+            if distance <= 35:  # 클릭 영역을 약간 넓게
+                return i
+        return None
+    
+    def on_circle_drag_start(self, event):
+        """동그라미 드래그 시작"""
+        try:
+            # 클릭한 위치에서 동그라미 찾기
+            index = self.find_circle_at_position(event.x, event.y)
+            if index is not None:
+                self.dragging_position_index = index
+                # 커서 변경
+                self.overlay_canvas.config(cursor="fleur")
+                # 드래그 시작 시 해당 항목 강조
+                self.highlighted_position = self.positions[index]['number']
+                self.redraw_all_circles()
+                # 리스트박스에서도 선택
+                self.position_listbox.selection_clear(0, tk.END)
+                self.position_listbox.selection_set(index)
+            else:
+                self.dragging_position_index = None
+        except Exception as e:
+            print(f"드래그 시작 오류: {str(e)}")
+            self.dragging_position_index = None
+    
+    def on_circle_drag_motion(self, event):
+        """동그라미 드래그 중 - 실시간 위치 업데이트"""
+        if self.dragging_position_index is None:
+            return
+        
+        try:
+            # 화면 범위 제한
+            x = max(0, min(event.x, self.overlay.winfo_screenwidth()))
+            y = max(0, min(event.y, self.overlay.winfo_screenheight()))
+            
+            # 위치 업데이트
+            self.positions[self.dragging_position_index]['x'] = x
+            self.positions[self.dragging_position_index]['y'] = y
+            
+            # 동그라미 다시 그리기
+            self.redraw_all_circles()
+            
+            # 리스트 업데이트 (실시간)
+            self.update_position_list()
+            # 리스트박스 선택 유지
+            self.position_listbox.selection_clear(0, tk.END)
+            self.position_listbox.selection_set(self.dragging_position_index)
+        except Exception as e:
+            print(f"드래그 중 오류: {str(e)}")
+    
+    def on_circle_drag_end(self, event):
+        """동그라미 드래그 종료 - 좌표 저장"""
+        if self.dragging_position_index is None:
+            return
+        
+        try:
+            # 커서 원래대로
+            self.overlay_canvas.config(cursor="")
+            
+            # 화면 범위 제한
+            x = max(0, min(event.x, self.overlay.winfo_screenwidth()))
+            y = max(0, min(event.y, self.overlay.winfo_screenheight()))
+            
+            # 최종 위치 저장
+            self.positions[self.dragging_position_index]['x'] = x
+            self.positions[self.dragging_position_index]['y'] = y
+            
+            # 저장
+            self.save_positions()
+            
+            # UI 업데이트
+            self.update_position_list()
+            self.redraw_all_circles()
+            
+            # 리스트박스 선택 유지
+            self.position_listbox.selection_clear(0, tk.END)
+            self.position_listbox.selection_set(self.dragging_position_index)
+        except Exception as e:
+            print(f"드래그 종료 오류: {str(e)}")
+        finally:
+            self.dragging_position_index = None
+    
     def on_listbox_select(self, event):
         """리스트박스 선택 시 동그라미 강조"""
         try:
@@ -1224,99 +1412,118 @@ class MouseRecorder:
     
     def click_at_position(self, x, y):
         """Windows API를 사용하여 강제 클릭 (대상 프로그램에 직접 메시지 전송)"""
-        try:
-            # 대상 프로그램 창 찾기 (매번 찾아서 최신 상태 유지)
-            target_hwnd = self.find_target_window()
-            
-            # 마우스 이동
-            user32.SetCursorPos(x, y)
-            time.sleep(0.05)  # 최소 대기 시간
-            
-            # 방법 1: 대상 프로그램 창이 있으면 직접 메시지 보내기
-            if target_hwnd:
-                # 창을 최상위로 가져오기 (클릭이 작동하도록)
-                self.bring_window_to_front(target_hwnd)
+        # 재시도 로직 (최대 2회)
+        for attempt in range(2):
+            try:
+                # 대상 프로그램 창 찾기 (매번 찾아서 최신 상태 유지)
+                target_hwnd = self.find_target_window()
                 
-                # 스크린 좌표를 클라이언트 좌표로 변환
+                # 마우스 이동
+                user32.SetCursorPos(x, y)
+                time.sleep(0.08 if attempt > 0 else 0.05)  # 재시도 시 더 긴 대기
+                
+                # 방법 1: 대상 프로그램 창이 있으면 직접 메시지 보내기
+                if target_hwnd:
+                    # 창을 최상위로 가져오기 (클릭이 작동하도록)
+                    if self.bring_window_to_front(target_hwnd):
+                        time.sleep(0.05)  # 창 전환 후 추가 대기
+                    
+                    # 스크린 좌표를 클라이언트 좌표로 변환
+                    pt = ctypes.wintypes.POINT(x, y)
+                    
+                    if user32.ScreenToClient(target_hwnd, ctypes.byref(pt)):
+                        # 클라이언트 좌표로 LPARAM 생성
+                        lparam = (pt.y << 16) | (pt.x & 0xFFFF)
+                    else:
+                        # 변환 실패 시 스크린 좌표 사용
+                        lparam = (y << 16) | (x & 0xFFFF)
+                    
+                    # 가장 빠른 방법: SendInput으로 실제 마우스 입력 (가장 확실하고 빠름)
+                    mouse_down = INPUT()
+                    mouse_down.type = INPUT_MOUSE
+                    mouse_down.mi = MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTDOWN, 0, None)
+                    result_down = user32.SendInput(1, ctypes.byref(mouse_down), ctypes.sizeof(INPUT))
+                    time.sleep(0.04)  # 클릭 간격 증가
+                    
+                    mouse_up = INPUT()
+                    mouse_up.type = INPUT_MOUSE
+                    mouse_up.mi = MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTUP, 0, None)
+                    result_up = user32.SendInput(1, ctypes.byref(mouse_up), ctypes.sizeof(INPUT))
+                    time.sleep(0.03)
+                    
+                    # SendMessage도 빠르게 시도
+                    try:
+                        user32.SendMessageW(target_hwnd, WM_LBUTTONDOWN, 0x0001, lparam)
+                        time.sleep(0.02)
+                        user32.SendMessageW(target_hwnd, WM_LBUTTONUP, 0, lparam)
+                    except:
+                        pass
+                    
+                    if result_down == 1 and result_up == 1:
+                        return
+                    elif attempt == 0:
+                        continue  # 재시도
+                
+                # 방법 2: 해당 위치의 윈도우 핸들 가져오기
                 pt = ctypes.wintypes.POINT(x, y)
+                hwnd = user32.WindowFromPoint(ctypes.byref(pt))
                 
-                if user32.ScreenToClient(target_hwnd, ctypes.byref(pt)):
-                    # 클라이언트 좌표로 LPARAM 생성
-                    lparam = (pt.y << 16) | (pt.x & 0xFFFF)
-                else:
-                    # 변환 실패 시 스크린 좌표 사용
-                    lparam = (y << 16) | (x & 0xFFFF)
+                if hwnd:
+                    # 창을 최상위로 가져오기
+                    if self.bring_window_to_front(hwnd):
+                        time.sleep(0.05)
+                    
+                    # SendInput으로 빠르게 클릭
+                    mouse_down = INPUT()
+                    mouse_down.type = INPUT_MOUSE
+                    mouse_down.mi = MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTDOWN, 0, None)
+                    result_down = user32.SendInput(1, ctypes.byref(mouse_down), ctypes.sizeof(INPUT))
+                    time.sleep(0.04)
+                    
+                    mouse_up = INPUT()
+                    mouse_up.type = INPUT_MOUSE
+                    mouse_up.mi = MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTUP, 0, None)
+                    result_up = user32.SendInput(1, ctypes.byref(mouse_up), ctypes.sizeof(INPUT))
+                    time.sleep(0.03)
+                    
+                    if result_down == 1 and result_up == 1:
+                        return
+                    elif attempt == 0:
+                        continue  # 재시도
                 
-                # 가장 빠른 방법: SendInput으로 실제 마우스 입력 (가장 확실하고 빠름)
+                # 방법 3: SendInput 직접 사용
                 mouse_down = INPUT()
                 mouse_down.type = INPUT_MOUSE
                 mouse_down.mi = MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTDOWN, 0, None)
-                user32.SendInput(1, ctypes.byref(mouse_down), ctypes.sizeof(INPUT))
-                time.sleep(0.03)  # 최소 대기
+                result1 = user32.SendInput(1, ctypes.byref(mouse_down), ctypes.sizeof(INPUT))
+                time.sleep(0.04)
                 
                 mouse_up = INPUT()
                 mouse_up.type = INPUT_MOUSE
                 mouse_up.mi = MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTUP, 0, None)
-                user32.SendInput(1, ctypes.byref(mouse_up), ctypes.sizeof(INPUT))
-                time.sleep(0.02)
+                result2 = user32.SendInput(1, ctypes.byref(mouse_up), ctypes.sizeof(INPUT))
                 
-                # SendMessage도 빠르게 시도
-                user32.SendMessageW(target_hwnd, WM_LBUTTONDOWN, 0x0001, lparam)
-                time.sleep(0.02)
-                user32.SendMessageW(target_hwnd, WM_LBUTTONUP, 0, lparam)
-                
-                return
-            
-            # 방법 2: 해당 위치의 윈도우 핸들 가져오기
-            pt = ctypes.wintypes.POINT(x, y)
-            hwnd = user32.WindowFromPoint(ctypes.byref(pt))
-            
-            if hwnd:
-                # 창을 최상위로 가져오기
-                self.bring_window_to_front(hwnd)
-                
-                # SendInput으로 빠르게 클릭
-                mouse_down = INPUT()
-                mouse_down.type = INPUT_MOUSE
-                mouse_down.mi = MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTDOWN, 0, None)
-                user32.SendInput(1, ctypes.byref(mouse_down), ctypes.sizeof(INPUT))
-                time.sleep(0.03)
-                
-                mouse_up = INPUT()
-                mouse_up.type = INPUT_MOUSE
-                mouse_up.mi = MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTUP, 0, None)
-                user32.SendInput(1, ctypes.byref(mouse_up), ctypes.sizeof(INPUT))
-                time.sleep(0.02)
-                return
-            
-            # 방법 3: SendInput 직접 사용
-            mouse_down = INPUT()
-            mouse_down.type = INPUT_MOUSE
-            mouse_down.mi = MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTDOWN, 0, None)
-            result1 = user32.SendInput(1, ctypes.byref(mouse_down), ctypes.sizeof(INPUT))
-            time.sleep(0.03)
-            
-            mouse_up = INPUT()
-            mouse_up.type = INPUT_MOUSE
-            mouse_up.mi = MOUSEINPUT(0, 0, 0, MOUSEEVENTF_LEFTUP, 0, None)
-            result2 = user32.SendInput(1, ctypes.byref(mouse_up), ctypes.sizeof(INPUT))
-            
-            if result1 == 1 and result2 == 1:
-                return
-                
-        except Exception as e:
-            pass
+                if result1 == 1 and result2 == 1:
+                    return
+                elif attempt == 0:
+                    continue  # 재시도
+                    
+            except Exception as e:
+                if attempt == 0:
+                    time.sleep(0.05)  # 재시도 전 대기
+                    continue
+                # 마지막 시도 실패 시 폴백으로 진행
         
         # 방법 4: mouse_event 사용 (빠른 폴백)
         try:
             user32.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, None)
-            time.sleep(0.02)
+            time.sleep(0.03)
             user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, None)
-        except:
+        except Exception as e:
             # 방법 5: pyautogui (최종 폴백)
             try:
                 pyautogui.click(x, y)
-            except:
+            except Exception as e:
                 pass
     
     def play_sequence_loop(self):
@@ -1388,7 +1595,7 @@ class MouseRecorder:
 
 def main():
     # 프로그램 시작 시 비밀번호 확인
-    check_password()
+    # check_password()
     
     # 비밀번호 확인 후 메인 프로그램 시작
     root = tk.Tk()

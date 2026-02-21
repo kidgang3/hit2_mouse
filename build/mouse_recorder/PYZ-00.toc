@@ -1,4 +1,4 @@
-('D:\\source\\hit2_mouse\\build\\마우스위치기록기\\PYZ-00.pyz',
+('D:\\source\\hit2_mouse\\build\\mouse_recorder\\PYZ-00.pyz',
  [('PIL',
    'C:\\Users\\kidga\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\PIL\\__init__.py',
    'PYMODULE'),
